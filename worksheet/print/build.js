@@ -430,7 +430,7 @@ const doc = (body, cls = '') => `<!DOCTYPE html><html lang="ko"><head><meta char
   const { coverHtml, coverPrintHtml } = require('./compose-cover.js');
   const coverImg = path.join(ROOT, 'cover', VOL > 1 ? `cover${VOL}.jpg` : 'cover.jpg');
   const imgUri = 'data:image/jpeg;base64,' + fs.readFileSync(coverImg).toString('base64');
-  const BG = { 1: '#d9d4d1', 2: '#dcd9d4', 3: '#ddd9d6' }[VOL] || '#dad6d1'; // 사진 가장자리 평균색 (뒤표지·책등)
+  const BG = { 1: '#d9d4d1', 2: '#ddd8d5', 3: '#e0dbd8', 4: '#d6cec8' }[VOL] || '#dad6d1'; // 사진 가장자리 평균색 (뒤표지·책등)
   const cover = path.join(OUT, 'cover.pdf');
   const name = `일본어학습지_초급${VOL > 1 ? VOL : ''}`;
   if (MODE === 'screen') {

@@ -1,13 +1,12 @@
-// 표지 시안 모음 PDF: cover/draft 의 사진에 표지 글자를 얹어 B5 한 쪽씩 → out/표지시안.pdf
+// 표지 모음 PDF: 표지 사진에 글자를 얹어 B5 한 쪽씩 → out/표지시안.pdf (COVER_SET 으로 시안 비교도 가능)
 // node cover-set-pdf.js
 const fs = require('fs'); const path = require('path'); const cp = require('child_process');
 const { chromium } = require('playwright');
 const { coverHtml } = require('./compose-cover.js');
 const ROOT = __dirname; const OUT = path.join(ROOT, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const uri = (f) => `data:image/${f.endsWith('.png') ? 'png' : 'jpeg'};base64,` + fs.readFileSync(path.join(ROOT, 'cover', f)).toString('base64');
-const SET = (process.env.COVER_SET ? JSON.parse(process.env.COVER_SET) : [
-  ['draft/v0_a.jpg', 'VOL. 0', '34 SHEETS'], ['draft/v0_b.jpg', 'VOL. 0', '34 SHEETS'], ['cover.jpg', 'VOL. 1', '20 SHEETS'],
-  ['draft/v2.jpg', 'VOL. 2', '20 SHEETS'], ['draft/v3.jpg', 'VOL. 3', '21 SHEETS'], ['draft/v4.jpg', 'VOL. 4', '20 SHEETS'], ['draft/v4b.jpg', 'VOL. 4', '20 SHEETS']]);
+const SET = (process.env.COVER_SET ? JSON.parse(process.env.COVER_SET) : [   // 기본: 확정한 표지 0~4권
+  ['cover0.jpg', 'VOL. 0', '34 SHEETS'], ['cover.jpg', 'VOL. 1', '20 SHEETS'], ['cover2.jpg', 'VOL. 2', '20 SHEETS'], ['cover3.jpg', 'VOL. 3', '21 SHEETS'], ['cover4.jpg', 'VOL. 4', '20 SHEETS']]);
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage(); await pg.setViewportSize({ width: 688, height: 971 });
   const parts = [];
