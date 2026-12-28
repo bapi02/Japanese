@@ -1,6 +1,6 @@
 # BaPi 일본어 학습지 · 인쇄용 PDF
 
-1권(STEP 1~20) · 2권(STEP 21~40) · 3권(STEP 41~61, 보충 1장 포함) — 표지 + 20장 + 정답. B5(182×257mm) — A4 프린터는 "용지에 맞춤"으로. `../data.js` 내용을 그대로 종이 학습지로 만든 것입니다.
+1권(STEP 1~20) · 2권(STEP 21~40) · 3권(STEP 41~61, 보충 1장 포함) · 4권(UNIT 62~81 완성편) — 표지 + 20장 + 정답. B5(182×257mm) — A4 프린터는 "용지에 맞춤"으로. `../data.js` 내용을 그대로 종이 학습지로 만든 것입니다.
 
 완성된 PDF는 저장소에 올리지 않습니다(판매용). 아래 명령으로 만들면 `out/` 에 생기고, `out/` 과 `worksheet*.pdf` 는 `.gitignore` 에 들어 있습니다.
 
@@ -8,6 +8,7 @@
 
 ```bash
 # 폰트(최초 1회, fonts/ 는 git 에 올리지 않음)
+# 쪽 번호용 Inter Black 은 시스템 글꼴을 복사: cp /usr/share/fonts/opentype/inter/Inter-Black.otf worksheet/print/fonts/Inter-900.ttf
 cd worksheet/print/fonts
 curl -sSo NotoSansJP-400.ttf "https://fonts.gstatic.com/s/notosansjp/v57/-F6jfjtqLzI2JPCgQBnw7HFyzSD-AsregP8VFBEj75s.ttf"
 curl -sSo NotoSansJP-700.ttf "https://fonts.gstatic.com/s/notosansjp/v57/-F6jfjtqLzI2JPCgQBnw7HFyzSD-AsregP8VFPYk75s.ttf"
@@ -20,6 +21,7 @@ curl -sSo KleeOne-600.ttf "https://fonts.gstatic.com/s/kleeone/v14/LDI2apCLNRc6A
 node worksheet/print/build.js 1   # → out/일본어학습지_초급.pdf
 node worksheet/print/build.js 2   # → out/일본어학습지_초급2.pdf
 node worksheet/print/build.js 3   # → out/일본어학습지_초급3.pdf
+node worksheet/print/build.js 4   # → out/일본어학습지_초급4.pdf (완성편, UNIT 62~81, 내용은 ../data4.js)
 ```
 
 ## 0권 (문자편 · 히라가나 + 가타카나)
@@ -37,7 +39,7 @@ node worksheet/print/kana/build.js wireless # 인쇄소용 내지 188×263mm (�
 
 ## 삽화
 
-`img/step_XX.jpg` — 장마다 본문 삽화 1컷 (OpenAI gpt-image-1.5, 수채 파스텔). 다시 만들려면 (api.openai.com 키 필요):
+`img/step_XX.jpg` — 장마다 본문 삽화 1컷 (수채 파스텔). 1~3권은 gpt-image-1.5, 4권은 gpt-image-2.6-sunburst 로 만들었고 4권은 `step_49.jpg` 를 참고 그림으로 넣어 화풍을 맞춤. 다시 만들려면 (api.openai.com 키 필요):
 
 ```bash
 NODE_USE_ENV_PROXY=1 node worksheet/print/gen-illust.js        # 없는 것만 생성 → img/step_XX.png
@@ -46,7 +48,17 @@ python3 -c "from PIL import Image; import glob; [Image.open(f).convert('RGB').re
 
 ## 표지
 
-`cover/cover.jpg` — 스튜디오 제품사진 톤(노트 한 권), 타이포는 `compose-cover.js`가 얹음. 시안을 다시 뽑으려면 `gen-cover2.js`(사진 생성) → `node compose-cover.js <이름>`(미리보기 PNG).
+권이 올라갈수록 책상 위 물건이 하나씩 늘어나는 세트. 타이포는 `compose-cover.js`가 얹음.
+
+| 권 | 파일 | 사진 |
+|---|---|---|
+| 0 | `cover/cover0.jpg` | 빈 원고지 (노트와 같은 자리) |
+| 1 | `cover/cover.jpg` | 노트 |
+| 2 | `cover/cover2.jpg` | 노트 + 연필 |
+| 3 | `cover/cover3.jpg` | 노트 + 연필 + 지우개 |
+| 4 | `cover/cover4.jpg` | 위 세 개 + 스탠드 |
+
+`gen-cover-set.js` 가 1권 사진을 바탕으로 물건을 하나씩 더해서 노트가 권마다 똑같이 유지됨 (앞 단계 결과가 다음 단계의 입력). 시안은 `cover/draft/` 에 있고, `node cover-set-pdf.js` 로 표지 다섯 장을 한 PDF로 볼 수 있음.
 
 ## 인쇄소(성원애드피아 등) 입고용
 

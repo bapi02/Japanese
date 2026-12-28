@@ -12,8 +12,9 @@ fs.mkdirSync(OUT, { recursive: true });
 const src = fs.readFileSync(path.join(ROOT, '..', 'data.js'), 'utf8');
 const src2 = fs.readFileSync(path.join(ROOT, '..', 'data2.js'), 'utf8');
 const src3 = fs.readFileSync(path.join(ROOT, '..', 'data3.js'), 'utf8');
-const VOL = Number(process.argv[2] || 1); // 권 (1 · 2 · 3)
-const ALL = new Function(src + '\n' + src2 + '\n' + src3 + ';return {WS_STEPS, WS_LEVELS};')();
+const src4 = fs.readFileSync(path.join(ROOT, '..', 'data4.js'), 'utf8');
+const VOL = Number(process.argv[2] || 1); // 권 (1 · 2 · 3 · 4)
+const ALL = new Function(src + '\n' + src2 + '\n' + src3 + '\n' + src4 + ';return {WS_STEPS, WS_LEVELS};')();
 const WS_STEPS = ALL.WS_STEPS.filter((s) => (s.vol || 1) === VOL);
 const WS_LEVELS = ALL.WS_LEVELS.filter((l) => (l.vol || 1) === VOL);
 
@@ -91,10 +92,10 @@ rt { font-size: 0.42em; color: #333; letter-spacing: 0; font-family: 'Klee', 'NS
 
 /* ── 포인트 (작게) ── */
 .pbx { border-radius: 6px; padding: 11px 16px 9px; margin: 0 0 10px; background: var(--paper); }
-.pbx .ph, .vbx .ph { font-size: 9pt; font-weight: 700; color: var(--ink); margin-bottom: 5px; }
+.pbx .ph, .vbx .ph, .pkx .ph { font-size: 9pt; font-weight: 700; color: var(--ink); margin-bottom: 5px; }
 .ph em { font-style: normal; font-family: 'Inter'; font-weight: 900; font-size: 7.5px; letter-spacing: 2px; color: var(--ac); margin-right: 8px; vertical-align: 1px; }
 .vbx { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 10px 2px 12px; margin: 0 0 14px; }
-.vbx .ph span { font-weight: 400; color: #888; letter-spacing: 0; margin-left: 8px; font-size: 8.3pt; }
+.vbx .ph span, .pkx .ph span { font-weight: 400; color: #888; letter-spacing: 0; margin-left: 8px; font-size: 8.3pt; }
 .vtab { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(5, auto); column-gap: 26px; }
 .vr { display: flex; align-items: flex-end; gap: 6px; height: 33px; }
 .vr .vn { font-size: 7.5pt; color: #aaa; width: 12px; padding-bottom: 3px; }
@@ -130,6 +131,8 @@ rt { font-size: 0.42em; color: #333; letter-spacing: 0; font-family: 'Klee', 'NS
 .pbox .pk { clear: none; }
 .pbox .pk { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--rule); font-size: 8.8pt; color: #555; line-height: 1.5; }
 .pbox .pk div { white-space: nowrap; }
+.pkx { margin: 10px 0 2px; padding: 8px 0 8px; border-bottom: 1px solid var(--rule); font-size: 8.8pt; color: #555; line-height: 1.6; }
+.pkx .ph { margin-bottom: 4px; }
 
 /* ── 답 쓰는 줄 ── */
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; column-gap: 26px; row-gap: 4px; }
@@ -222,7 +225,7 @@ function bakedUri(stepId, w, h, fade) {
   return dataUri(dst);
 }
 
-function blocksOf(s, imgH = 380, pFont = 16, exAfter = false, bake = false) {
+function blocksOf(s, imgH = 380, pFont = 16, exAfter = false, bake = false, koAfter = false) {
   const g = s.grammar;
   const ex = s.items.filter((it) => it.type === 'extract');
   const trace = s.items.filter((it) => it.type === 'trace');
@@ -253,7 +256,7 @@ function blocksOf(s, imgH = 380, pFont = 16, exAfter = false, bake = false) {
     B.push({ html: `<div class="pbox">
       ${fs.existsSync(img) ? `<div class="pimg" style="height:${imgH}px;width:${Math.min(556, Math.round(imgH * 1.75))}px"><img src="${bake ? bakedUri(s.id, Math.min(556, Math.round(imgH * 1.75)), imgH, Math.round(Math.min(24, imgH * 0.055))) : dataUri(img)}"></div>` : ''}
       ${s.passage.jp.map((l) => `<div class="pl jp" style="font-size:${pFont}pt">${ruby(l)}</div>`).join('')}
-      <div class="pk">${s.passage.ko.map((k) => `<div>${esc(k)}</div>`).join('')}</div></div>` });
+      ${koAfter ? '' : `<div class="pk">${s.passage.ko.map((k) => `<div>${esc(k)}</div>`).join('')}</div>`}</div>` });
   }
   const pushExtracts = () => {
     if (!ex.length) return;
@@ -273,6 +276,8 @@ function blocksOf(s, imgH = 380, pFont = 16, exAfter = false, bake = false) {
   // 오늘의 단어: 포인트 박스 바로 아래, 단어 + 뜻 + 한 번 써 보는 줄
   if (s.vocab) B.push({ html: `<div class="vbx"><div class="ph"><em>WORDS</em>오늘의 단어 <span>읽고 나서 옆 줄에 한 번씩 써 보세요.</span></div>
     <div class="vtab">${s.vocab.map(([w, k], i) => `<div class="vr"><span class="vn">${i + 1}</span><span class="w jp">${ruby(w)}</span><span class="k">${esc(k)}</span><span class="wl"></span></div>`).join('')}</div></div>` });
+  // 본문이 길어 첫 쪽에 해석이 안 들어가면, 해석은 단어 아래(다음 쪽)로 내림 → 첫 쪽은 그림 + 본문만
+  if (koAfter && s.passage) B.push({ html: `<div class="pkx"><div class="ph"><em>KOREAN</em>본문 해석 <span>먼저 일본어로 끝까지 읽은 다음에 확인하세요.</span></div>${s.passage.ko.map((k) => `<div>${esc(k)}</div>`).join('')}</div>` });
   if (exAfter) pushExtracts();
 
   // 2. 따라쓰기
@@ -357,8 +362,8 @@ const doc = (body, cls = '') => `<!DOCTYPE html><html lang="ko"><head><meta char
     // 앞면에 다 들어가는 가장 큰 그림 높이를 고르고, 최소 높이로도 안 되면 찾아쓰기를 포인트 뒤로 보냄
     let blocks, m, chosen = null;
     const cap = CONTENT_H - 8;
-    const tryFit = async (imgH, pFont, exAfter) => {
-      blocks = blocksOf(s, imgH, pFont, exAfter);
+    const tryFit = async (imgH, pFont, exAfter, koAfter = false) => {
+      blocks = blocksOf(s, imgH, pFont, exAfter, false, koAfter);
       const html = `<div class="page"><div id="ha">${header(s, 0, 1)}</div><div id="hb">${header(s, 1, 1)}</div>${[...blocks, ...blocks.fillers].map((b, i) => `<div class="blk" data-i="${i}">${b.html}</div>`).join('')}</div>`;
       await pg.setContent(doc(html, 'measure'), { waitUntil: 'load' });
       await pg.evaluate(() => document.fonts.ready);
@@ -371,8 +376,10 @@ const doc = (body, cls = '') => `<!DOCTYPE html><html lang="ko"><head><meta char
     const SIZES = [[380, 16], [350, 16], [320, 16], [300, 16], [280, 16], [260, 16], [240, 15.5], [220, 15.5], [200, 15], [180, 14.5], [165, 14.5], [150, 14], [135, 14]];
     if (!READ_ONLY_A) for (const [imgH, pFont] of SIZES) { if (await tryFit(imgH, pFont, false)) { chosen = { imgH, pFont, exAfter: false }; break; } }
     if (!chosen) for (const [imgH, pFont] of (READ_ONLY_A ? [...BIG, [200, 15], [180, 14.5]] : SIZES)) { if (await tryFit(imgH, pFont, true)) { chosen = { imgH, pFont, exAfter: true }; break; } }
-    if (!chosen) { chosen = { imgH: 180, pFont: 14.5, exAfter: true }; await tryFit(180, 14.5, true); }
-    blocks = blocksOf(s, chosen.imgH, chosen.pFont, chosen.exAfter, true); // 높이는 같고 그림만 구운 버전
+    // 그래도 안 들어가는 긴 본문(4권 긴 글 단원): 해석을 다음 쪽으로 내리고 다시 가장 큰 그림을 찾음
+    if (!chosen) for (const [imgH, pFont] of [[330, 16], [300, 16], [270, 16], [240, 16], [220, 15.5], [200, 15], [180, 14.5], [160, 14], [140, 13.5], [120, 13]]) { if (await tryFit(imgH, pFont, true, true)) { chosen = { imgH, pFont, exAfter: true, koAfter: true }; break; } }
+    if (!chosen) { chosen = { imgH: 120, pFont: 13, exAfter: true, koAfter: true }; await tryFit(120, 13, true, true); }
+    blocks = blocksOf(s, chosen.imgH, chosen.pFont, chosen.exAfter, true, chosen.koAfter); // 높이는 같고 그림만 구운 버전
     STATS.push({ id: s.id, code: `U${unitNo(s)}`, ...chosen });
     // 배분
     const out = [[]]; let used = m.ha;

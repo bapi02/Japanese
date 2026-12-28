@@ -1,4 +1,4 @@
-// 각 학습지 본문 삽화 생성 (OpenAI gpt-image-1.5, 수채 파스텔 스타일)
+// 각 학습지 본문 삽화 생성 (OpenAI 이미지 모델, 수채 파스텔 스타일)
 // 사용법: NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt node gen-illust.js [stepId ...]
 const fs = require('fs');
 const path = require('path');
@@ -67,13 +67,37 @@ const SCENES = {
   59: 'A person waiting at the door looking at an empty mailbox, a delivery truck far down the street, a package in a thought bubble.',
   60: 'Morning in a Japanese home: a father knocking on a bedroom door, a boy still in bed, a soccer uniform and ball ready by the door.',
   61: 'A self-introduction scene: a young woman standing in front of a small group, a Korean flag pin on her bag, a cooking pot and a JLPT-style test paper (blank) on a board.',
+  62: "A pair of light new sneakers next to a heavy old boot on a wooden floor, and a smartphone showing a simple map with a location pin, no writing on the screen.",
+  63: "Two coworkers by an office window looking at darkening rain clouds, one holding a folded umbrella, a convenience store bag with a bottle of tea on the desk.",
+  64: "An office scene: a young woman checking a wall calendar and a wall clock, a small question mark in a thought bubble, an older male colleague holding meeting papers.",
+  65: "A boy quietly painting a picture at an easel and a girl holding a swimming cap and goggles, an alarm clock on a shelf behind them.",
+  66: "A girl looking at a new bicycle in a shop window with a birthday cake in a thought bubble, her little brother pulling her sleeve wanting to play.",
+  67: "A desk with a steaming cup of coffee, a report folder, a wall calendar with one day circled, and a delivery parcel waiting at the door.",
+  68: "A mountain, a river, three trees forming a small forest, a sun and a crescent moon in the sky, and a person resting under a tree.",
+  69: "A birthday scene at a cafe: five friends around a cake with candles, a wrapped gift box with a wristwatch, a wall clock showing half past three.",
+  70: "A family portrait of five: a big father, a mother, an older brother singing with a microphone, a young woman, and a little sister.",
+  71: "A relaxed day off: a person reading a newspaper with coffee, a shopping basket with food and drinks, a phone, and a diary with a pen on the table.",
+  72: "A street seen from a station exit: a road crossing, a tall new building, and a tiny old bookshop with books in its window in front of it.",
+  73: "A park in spring with cherry blossoms in full bloom, two young women meeting by surprise on a path, laundry drying on a balcony in the background.",
+  74: "A young woman typing an email on a laptop, a cup of green tea beside her, a small suitcase by the door and a wall calendar.",
+  75: "A spring barbecue in a green park: a grill with vegetables, families with children, paper plates and drinks on a picnic table.",
+  76: "Colorful Japanese bento lunch boxes: one with red, yellow and green foods, one under a cherry blossom branch, and one beside a small train at a station platform.",
+  77: "An old folktale scene: a young man digging a deep well beside a field in a small village, a large stone beside him, villagers watching from afar.",
+  78: "A man running to a train station in the rain holding a briefcase, a stopped train at the platform, an alarm clock in the corner showing half past seven.",
+  79: "A young man with a backpack introducing himself to a small class, Mount Fuji in a thought bubble, a textbook under his arm.",
+  80: "A student giving a short speech at a small podium, with a globe, a little airplane and an open textbook floating gently around as ideas.",
+  81: "A student at a desk with a stack of finished workbooks, writing a thank-you letter, a calendar and a small potted plant on the shelf, warm light.",
 };
 async function gen(id) {
   const out = path.join('img', `step_${String(id).padStart(2, '0')}.png`);
   if (fs.existsSync(out)) { console.log(id, 'exists'); return; }
-  const body = { model: 'gpt-image-1.5', prompt: `${STYLE} Scene: ${SCENES[id]} Centered composition with generous white margins around the scene.`, size: '1024x1024', quality: 'medium', n: 1 };
+  // gpt-image-1.5 가 종료돼서 2.6 으로 바꿈. 1~3권 삽화 한 장을 참고 그림으로 넣어 같은 화풍을 유지
+  const ref = fs.readFileSync(path.join('img', 'step_49.jpg'));
+  const prompt = `Create a NEW illustration in exactly the same illustration style as the reference image: the same soft watercolor washes, the same light pencil outlines, the same muted pastel palette and the same amount of white space. Do not copy the reference's people or objects. ${STYLE} Scene: ${SCENES[id]} Centered composition with generous white margins around the scene.`;
   for (let attempt = 1; attempt <= 3; attempt++) {
-    const r = await fetch('https://api.openai.com/v1/images/generations', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer proxy-injected' }, body: JSON.stringify(body) });
+    const fd = new FormData(); fd.append('model', 'gpt-image-2.6-sunburst'); fd.append('prompt', prompt); fd.append('size', '1024x1024'); fd.append('quality', 'medium');
+    fd.append('image', new Blob([ref], { type: 'image/jpeg' }), 'style.jpg');
+    const r = await fetch('https://api.openai.com/v1/images/edits', { method: 'POST', headers: { authorization: 'Bearer proxy-injected' }, body: fd });
     const j = await r.json().catch(() => ({}));
     if (r.ok) { fs.writeFileSync(out, Buffer.from(j.data[0].b64_json, 'base64')); console.log(id, 'ok'); return; }
     console.error(id, 'attempt', attempt, r.status, JSON.stringify(j).slice(0, 200));
