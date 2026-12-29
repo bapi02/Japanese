@@ -69,7 +69,7 @@ function renderSec(ctx, s) {
     case 'pairs': body = `<div class="pairs">${s.items.map(([a, ak, b, bk]) => `<div class="pr"><span class="jp">${a}</span><small>${ak}</small><span class="vs"></span><span class="jp"><b>${b}</b></span><small>${bk}</small></div>`).join('')}</div>`; break;
     case 'confuse': body = `<div class="cf">${s.items.map(([cs, hint]) => `<div class="cfi"><div class="cfc">${[...cs].map((c) => `<span>${dirSvg(c, 46)}<i class="jp">${k2h(c)}</i></span>`).join('')}</div><div class="cfh">${hint}</div></div>`).join('')}</div>`; break;
     case 'words': title = sc === 'k' ? '아는 말이에요. 소리 내어 읽고 뜻을 우리말로 써 보세요. (색 글자 = 오늘 배운 글자)' : '낱말을 소리 내어 읽고 아래 줄에 한 번 따라 써 보세요.';
-      body = `<div class="words${s.small ? ' sm' : ''}">${s.items.map(([w, ko], i) => { const hl = sc === 'k' ? [...w].map((c) => (u.learned.includes(c) ? `<b>${c}</b>` : c)).join('') : w;
+      body = `<div class="words ${sc}${s.small ? ' sm' : ''}">${s.items.map(([w, ko], i) => { const hl = sc === 'k' ? [...w].map((c) => (u.learned.includes(c) ? `<b>${c}</b>` : c)).join('') : w;
         const img = path.join(__dirname, 'img', `${u.no}_${i + 1}.jpg`);
         return `<div><div class="pic${fs.existsSync(img) ? ' has' : ''}">${fs.existsSync(img) ? `<img src="file://${img}" alt="">` : 'IMAGE'}${sc === 'h' ? `<span>${ko}</span>` : ''}</div><div class="wd"><span class="n">(${i + 1})</span><span class="w jp">${sc === 'k' ? `<ruby>${hl}<rt>${k2h(w)}</rt></ruby>` : hl}</span></div><div class="wl"></div></div>`; }).join('')}</div>`;
       score = s.items.length; if (sc === 'k') ans('', s.items.map((x) => x[1])); break;
@@ -206,6 +206,8 @@ table.lv { width: 100%; border-collapse: collapse; font-size: 11.5pt; color: var
 .wd { display: flex; align-items: flex-end; gap: 6px; height: 34px; } .wd .n { font-size: 9pt; color: #999; padding-bottom: 3px; } .wd .w { font-size: 14.5pt; letter-spacing: 1px; line-height: 1; white-space: nowrap; padding-bottom: 2px; } .wd .w b { color: var(--ac); font-weight: 600; }
 .wd ruby rt { font-size: 7pt; color: #777; letter-spacing: 0; font-family: 'Klee'; }
 .wl { height: 27px; border-bottom: 1.2px solid #2b2b2b; }
+/* 낱말을 그림 쪽으로 붙이고 그만큼 아래 쓰는 자리를 넓힘 (가타카나는 위에 읽는 법이 있어서 조금만) */
+.words.h .wd { height: 24px; } .words.h .wl { height: 37px; } .words.k .wd { height: 31px; } .words.k .wl { height: 30px; }
 .h2k { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px 22px; } .hk { display: flex; align-items: flex-end; gap: 8px; height: 38px; } .hk .a { white-space: nowrap; } .hk .a.jp { font-size: 15pt; } .hk .a.ro { font-size: 11pt; padding-bottom: 3px; color: #333; } .hk .l { flex: 1; border-bottom: 1.2px solid #2b2b2b; height: 100%; min-width: 40px; }
 .pick { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; } .pk { text-align: center; border-top: 1px solid var(--rule); padding-top: 5px; } .pk .q { color: #555; height: 26px; } .pk .q.jp { font-size: 15pt; } .pk .q.ro { font-size: 12pt; font-weight: 700; padding-top: 3px; }
 .pk .o { display: flex; justify-content: center; gap: 9px; font-size: 17pt; white-space: nowrap; } .pk .o.s { font-size: 11.5pt; gap: 6px; }
