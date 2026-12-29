@@ -69,8 +69,9 @@ function renderSec(ctx, s) {
     case 'pairs': body = `<div class="pairs">${s.items.map(([a, ak, b, bk]) => `<div class="pr"><span class="jp">${a}</span><small>${ak}</small><span class="vs"></span><span class="jp"><b>${b}</b></span><small>${bk}</small></div>`).join('')}</div>`; break;
     case 'confuse': body = `<div class="cf">${s.items.map(([cs, hint]) => `<div class="cfi"><div class="cfc">${[...cs].map((c) => `<span>${dirSvg(c, 46)}<i class="jp">${k2h(c)}</i></span>`).join('')}</div><div class="cfh">${hint}</div></div>`).join('')}</div>`; break;
     case 'words': title = sc === 'k' ? '아는 말이에요. 소리 내어 읽고 뜻을 우리말로 써 보세요. (색 글자 = 오늘 배운 글자)' : '낱말을 소리 내어 읽고 아래 줄에 한 번 따라 써 보세요.';
-      body = `<div class="words">${s.items.map(([w, ko], i) => { const hl = sc === 'k' ? [...w].map((c) => (u.learned.includes(c) ? `<b>${c}</b>` : c)).join('') : w;
-        return `<div><div class="pic">IMAGE${sc === 'h' ? `<span>${ko}</span>` : ''}</div><div class="wd"><span class="n">(${i + 1})</span><span class="w jp">${sc === 'k' ? `<ruby>${hl}<rt>${k2h(w)}</rt></ruby>` : hl}</span></div><div class="wl"></div></div>`; }).join('')}</div>`;
+      body = `<div class="words${s.small ? ' sm' : ''}">${s.items.map(([w, ko], i) => { const hl = sc === 'k' ? [...w].map((c) => (u.learned.includes(c) ? `<b>${c}</b>` : c)).join('') : w;
+        const img = path.join(__dirname, 'img', `${u.no}_${i + 1}.jpg`);
+        return `<div><div class="pic${fs.existsSync(img) ? ' has' : ''}">${fs.existsSync(img) ? `<img src="file://${img}" alt="">` : 'IMAGE'}${sc === 'h' ? `<span>${ko}</span>` : ''}</div><div class="wd"><span class="n">(${i + 1})</span><span class="w jp">${sc === 'k' ? `<ruby>${hl}<rt>${k2h(w)}</rt></ruby>` : hl}</span></div><div class="wl"></div></div>`; }).join('')}</div>`;
       score = s.items.length; if (sc === 'k') ans('', s.items.map((x) => x[1])); break;
     case 'conv': body = `<div class="h2k">${s.items.map(([q]) => `<div class="hk"><span class="a ${s.cls}">${q}</span><span class="l"></span></div>`).join('')}</div>`; score = s.items.length; ans('', s.items.map((x) => x[1])); break;
     case 'pick': body = `<div class="pick">${s.items.map((it, i) => { const o = it.opts.slice(); const p = (u.idx + i) % 3; [o[0], o[p]] = [o[p], o[0]]; const str = typeof it.opts[0] === 'string' && it.opts[0].length > 1;
@@ -195,7 +196,8 @@ table.lv { width: 100%; border-collapse: collapse; font-size: 11.5pt; color: var
 .pairs { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 26px; } .pairs > div { min-width: 0; } .pr { display: flex; align-items: baseline; gap: 6px; border-bottom: 1px solid var(--rule); padding: 3px 2px 5px; font-size: 13pt; white-space: nowrap; } .pr small { font-size: 8pt; color: #777; } .pr .vs { flex: 1; } .pr b { font-weight: 600; } .pr small:last-child { width: 50px; }
 .cf { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; } .cfi { background: var(--paper); border-radius: 8px; padding: 5px 10px 4px; } .cfc { display: flex; gap: 14px; } .cfc span { display: flex; flex-direction: column; align-items: center; background: #fff; border-radius: 5px; padding: 2px 3px 0; } .cfc svg { display: block; } .cfc i { font-style: normal; font-size: 8pt; color: #999; line-height: 12px; } .cfh { font-size: 8.5pt; color: #555; margin-top: 2px; }
 .words { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px 16px; }
-.pic { height: 70px; border: 1.2px dashed #b9b2a6; border-radius: 8px; display: flex; align-items: center; justify-content: center; position: relative; font-family: 'Inter', 'NSKR', 'Klee'; font-weight: 900; font-size: 7.5px; letter-spacing: 2px; color: #b9b2a6; margin-bottom: 4px; }
+.pic { height: 86px; border: 1.2px dashed #b9b2a6; border-radius: 8px; display: flex; align-items: center; justify-content: center; position: relative; font-family: 'Inter', 'NSKR', 'Klee'; font-weight: 900; font-size: 7.5px; letter-spacing: 2px; color: #b9b2a6; margin-bottom: 4px; }
+.words.sm .pic { height: 70px; } .pic.has { border: 1px solid var(--rule); } .pic img { max-width: 62%; max-height: 92%; object-fit: contain; display: block; }
 .pic span { position: absolute; left: 8px; bottom: 5px; font-family: 'NSKR', 'Klee', sans-serif; font-weight: 700; font-size: 8.5pt; letter-spacing: 0; color: #666; }
 .wd { display: flex; align-items: flex-end; gap: 6px; height: 34px; } .wd .n { font-size: 9pt; color: #999; padding-bottom: 3px; } .wd .w { font-size: 14.5pt; letter-spacing: 1px; line-height: 1; white-space: nowrap; padding-bottom: 2px; } .wd .w b { color: var(--ac); font-weight: 600; }
 .wd ruby rt { font-size: 7pt; color: #777; letter-spacing: 0; font-family: 'Klee'; }
@@ -230,11 +232,12 @@ table.chart td { border: 1px solid #bbb; height: 41px; text-align: center; font-
 .cv { position: absolute; inset: 0; background: #d9d6d0; } .cv .t { position: absolute; font-family: 'Inter', 'Klee'; font-weight: 900; font-size: 11px; letter-spacing: 3.5px; color: var(--ink); } .cv .im { position: absolute; left: 21%; right: 21%; top: 30%; height: 34%; border: 1.4px dashed #8f8a80; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-family: 'Inter'; font-weight: 900; font-size: 9px; letter-spacing: 3px; color: #8f8a80; } .cv .rl { position: absolute; left: 48px; right: 48px; bottom: 86px; height: 1px; background: var(--ink); opacity: 0.35; }
 `;
 const sheet = (html, i) => `<div class="sheet ${(i + 1) % 2 ? 'odd' : 'even'}"><div class="page">${html}<div class="foot"><span>BaPi</span><span>${i + 1}</span></div></div></div>`;
-const COVER = `<div class="sheet"><div class="cv"><div class="t" style="left:48px;top:44px">BaPi — NIHONGO WORKSHEET</div><div class="im">COVER IMAGE</div><div class="rl"></div><div class="t" style="left:48px;bottom:40px;line-height:1.9">VOL. 0<br><span style="font-family:Klee;font-weight:600;letter-spacing:2px">ひらがな · カタカナ</span></div><div class="t" style="right:48px;bottom:40px">2026</div></div></div>`;
+const COVER = `<div class="sheet"><div class="cv"><div class="im">COVER IMAGE</div><div class="t" style="left:48px;top:44px">BaPi — NIHONGO WORKSHEET</div><div class="rl"></div><div class="t" style="left:48px;bottom:40px;line-height:1.9">VOL. 0<br><span style="font-family:Klee;font-weight:600;letter-spacing:2px">ひらがな · カタカナ</span></div><div class="t" style="right:48px;bottom:40px">2026</div></div></div>`;
 
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage();
-  const body = (MODE === 'screen' ? COVER : '') + pages.map(sheet).join('');
+  const coverImg = path.join(ROOT, 'cover', 'cover0.jpg'); const realCover = MODE === 'screen' && fs.existsSync(coverImg);
+  const body = (MODE === 'screen' && !realCover ? COVER : '') + pages.map(sheet).join('');
   // about:blank(setContent)에서는 file:// 글꼴이 막혀 시스템 글꼴로 대체되므로, 임시 HTML 파일을 열어서 Klee·Noto가 실제로 실리게 함
   const tmp = path.join(OUT, '.kana_build.html');
   fs.writeFileSync(tmp, `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${CSS}</style></head><body>${body}</body></html>`);
@@ -264,7 +267,27 @@ const COVER = `<div class="sheet"><div class="cv"><div class="t" style="left:48p
   const name = MODE === 'screen' ? '일본어학습지_0권.pdf' : '일본어학습지_0권_wireless_내지.pdf';
   const f = path.join(OUT, name);
   await pg.pdf({ path: f, width: PAGE_W + 'mm', height: PAGE_H + 'mm', printBackground: true, margin: { top: 0, bottom: 0, left: 0, right: 0 } });
+  if (realCover) { // 표지는 1~4권과 똑같은 틀(compose-cover.js)로 만들어 앞에 붙임
+    const { coverHtml } = require('../compose-cover.js');
+    const cv = await b.newPage(); await cv.setViewportSize({ width: 688, height: 971 });
+    await cv.setContent(coverHtml('data:image/jpeg;base64,' + fs.readFileSync(coverImg).toString('base64'), { initials: '', sub: 'BaPi — NIHONGO WORKSHEET', theme: `${UNITS.length} SHEETS`, vol: 'VOL. 0' }), { waitUntil: 'load' });
+    await cv.evaluate(() => document.fonts.ready);
+    const cf = path.join(OUT, '.kana_cover.pdf'), bf = path.join(OUT, '.kana_body.pdf');
+    await cv.pdf({ path: cf, width: '182mm', height: '257mm', printBackground: true, margin: { top: 0, bottom: 0, left: 0, right: 0 }, pageRanges: '1' });
+    fs.renameSync(f, bf); cp.execFileSync('pdfunite', [cf, bf, f]); fs.unlinkSync(cf); fs.unlinkSync(bf);
+  }
   await b.close();
   if (MODE !== 'screen') cp.execFileSync('python3', [path.join(ROOT, 'exact-size.py'), f, String(PAGE_W), String(PAGE_H)]);
+  if (MODE === 'wireless' && fs.existsSync(coverImg)) { // 인쇄소용 표지 펼침면: 뒤표지 + 책등 + 앞표지 (책등 = 내지 쪽수 ÷ 2 × 0.12mm, 직접 지정도 가능)
+    const { coverPrintHtml } = require('../compose-cover.js');
+    const spine = process.argv[3] ? Number(process.argv[3]) : Math.round(pages.length / 2 * 0.12 * 10) / 10; const cw = (182 + BLEED) * 2 + spine;
+    const b2 = await chromium.launch(); const cv = await b2.newPage();
+    await cv.setContent(coverPrintHtml('data:image/jpeg;base64,' + fs.readFileSync(coverImg).toString('base64'), { vol: 'VOL. 0', sub: 'BaPi — NIHONGO WORKSHEET', theme: `${UNITS.length} SHEETS`, bg: '#ddd8d4', bleed: BLEED, spine, back: true, trimW: 182, trimH: 257 }), { waitUntil: 'load' });
+    await cv.evaluate(() => document.fonts.ready);
+    const cf = path.join(OUT, '일본어학습지_0권_wireless_표지_펼침.pdf');
+    await cv.pdf({ path: cf, width: `${cw}mm`, height: `${PAGE_H}mm`, printBackground: true, margin: { top: 0, bottom: 0, left: 0, right: 0 }, pageRanges: '1' }); await b2.close();
+    cp.execFileSync('python3', [path.join(ROOT, 'exact-size.py'), cf, String(Math.round(cw * 100) / 100), String(PAGE_H)]);
+    console.log('cover', cf, `| ${Math.round(cw * 100) / 100}×${PAGE_H}mm | 책등 ${spine}mm`);
+  }
   console.log('done', f);
 })();
