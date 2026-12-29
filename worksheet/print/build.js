@@ -54,8 +54,9 @@ const CSS = `
 @font-face { font-family: 'NSKR'; src: url('${fontUrl('NotoSansKR-700.ttf')}'); font-weight: 700; }
 :root { --paper: #f4f0e9; --rule: #d9d2c5; --ac: #b9502f; --ink: #1d1d1b; --gray: #777; --lgray: #b5b5b5; --line: #2b2b2b; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { background: #fff; color: var(--ink); font-family: 'NSKR', 'NSJP', sans-serif; font-size: 10.5pt; line-height: 1.5; }
-.jp { font-family: 'Klee', 'NSJP', serif; }
+/* 한글은 낱말 중간에서 줄이 바뀌지 않게 (띄어쓰기에서만 줄바꿈). 일본어(.jp)는 글자 단위 그대로 */
+html, body { background: #fff; color: var(--ink); font-family: 'NSKR', 'NSJP', sans-serif; font-size: 10.5pt; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+.jp { font-family: 'Klee', 'NSJP', serif; word-break: normal; }
 ruby { ruby-position: over; }
 rt { font-size: 0.42em; color: #333; letter-spacing: 0; font-family: 'Klee', 'NSJP'; font-weight: 400; line-height: 1; }
 .page { width: ${(PAGE_W - 2 * M_SIDE - GUTTER) * MM}px; height: ${CONTENT_H}px; overflow: hidden; break-after: page; position: relative; }

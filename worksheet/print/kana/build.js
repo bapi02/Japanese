@@ -117,7 +117,7 @@ push(`<div class="toc"><h1>목차</h1><div class="s">VOL. 0 · 문자편 · 히�
   <div class="tx"><span>시작하기 전에 · 오십음도 <b>2</b></span><span>정답 <b>${lastUnitPage + 1}</b></span><span>완주 기록표 <b>${lastUnitPage + 3}</b></span></div></div>`);
 // 2쪽: 시작하기 전에
 push(`${hdr('GUIDE', '00', '', '시작하기 전에')}<div class="ttl"><span class="tj jp" style="letter-spacing:2px">일본어 글자, 세 가지</span>${STAMP}</div>
-  <div class="g3"><div><b class="jp">ひらがな</b><em>히라가나</em><p>가장 기본이 되는 글자. 조사와 어미, 한자로 쓰지 않는 말을 적어요. 46자.</p></div><div><b class="jp">カタカナ</b><em>가타카나</em><p>외래어, 외국 이름, 의성어를 적어요. 소리는 히라가나와 똑같고 모양만 달라요. 46자.</p></div><div><b class="jp">漢字</b><em>한자</em><p>뜻을 가진 말의 몸통을 적어요. 1권부터 읽는 법을 달아 조금씩 익혀요.</p></div></div>
+  <div class="g3r"><div><b class="jp">ひらがな</b><em>히라가나 · 46자</em><p>가장 기본이 되는 글자예요.<br>조사와 어미, 한자로 쓰지 않는 말을 적어요.</p></div><div><b class="jp">カタカナ</b><em>가타카나 · 46자</em><p>외래어, 외국 이름, 의성어를 적어요.<br>소리는 히라가나와 똑같고 모양만 달라요.</p></div><div><b class="jp">漢字</b><em>한자</em><p>뜻을 가진 말의 몸통을 적어요.<br>1권부터 읽는 법을 달아 조금씩 익혀요.</p></div></div>
   <div class="mix jp"><span class="kj">私</span><span class="hr">は</span> <span class="kt2">コーヒー</span><span class="hr">を</span> <span class="kj">飲</span><span class="hr">みます。</span><small>나는 커피를 마십니다. &nbsp; <i class="kj">■</i> 한자 &nbsp; <i class="hr">■</i> 히라가나 &nbsp; <i class="kt2">■</i> 가타카나</small></div>
   <div class="sec"><span class="n">1</span><span>이 책은 이렇게 써요.</span></div>
   <ol class="how"><li><b>하루 한 단원, 두 쪽.</b> 왼쪽에서 글자를 익히고 오른쪽에서 문제를 풀어요. 한 단원에 15분쯤 걸려요.</li><li><b>소리 내어 읽으면서 써요.</b> 손과 입이 같이 움직여야 빨리 외워져요.</li><li><b>히라가나를 이미 읽을 수 있다면</b> PART 1은 총정리(H16)만 풀어 보고 PART 2 가타카나부터 시작해도 돼요.</li><li><b>헷갈린 글자는 NOTE에 적어요.</b> 다음 날 시작하기 전에 NOTE만 한 번 훑어보세요.</li></ol>
@@ -156,8 +156,12 @@ const CSS = `
 @font-face { font-family: 'Inter'; src: url('${fu('Inter-900.ttf')}'); font-weight: 900; }
 :root { --paper: #f4f0e9; --rule: #d9d2c5; --ac: #b9502f; --ink: #1d1d1b; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: 'NSKR', 'Klee', sans-serif; font-size: 10.5pt; color: var(--ink); line-height: 1.5; }
-.jp { font-family: 'Klee', 'NSKR', serif; } .ro { font-family: 'NSKR', 'Klee', sans-serif; letter-spacing: 0.5px; }
+/* 한글은 낱말 중간에서 줄이 바뀌지 않게 (띄어쓰기에서만 줄바꿈). 일본어는 띄어쓰기가 없으니 글자 단위 그대로 */
+body { font-family: 'NSKR', 'Klee', sans-serif; font-size: 10.5pt; color: var(--ink); line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+p, li, .tip, .exp, .sec, .cfh, .ansn { text-wrap: pretty; }
+.jp { font-family: 'Klee', 'NSKR', serif; word-break: normal; }
+.g3r { display: flex; flex-direction: column; gap: 7px; } .g3r > div { display: flex; align-items: center; gap: 12px; background: var(--paper); border-radius: 8px; padding: 7px 14px; }
+.g3r b { font-size: 16pt; font-weight: 600; width: 104px; flex: none; line-height: 1.2; } .g3r em { font-style: normal; font-weight: 700; font-size: 8.5pt; color: var(--ac); width: 92px; flex: none; } .g3r p { font-size: 9pt; color: #555; line-height: 1.55; } .ro { font-family: 'NSKR', 'Klee', sans-serif; letter-spacing: 0.5px; }
 .sheet { width: ${PAGE_W}mm; height: ${PAGE_H}mm; position: relative; overflow: hidden; break-after: page; }
 .page { width: ${CW}px; height: ${CH}px; position: absolute; top: ${TOP}mm; transform-origin: top left; transform: scale(${SCALE}); }
 .sheet.odd .page { left: ${INNER}mm; } .sheet.even .page { left: ${OUTER}mm; }
